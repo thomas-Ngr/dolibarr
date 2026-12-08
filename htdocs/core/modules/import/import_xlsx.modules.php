@@ -918,8 +918,15 @@ class ImportXlsx extends ModeleImports
 								$where = array();	// filters to forge SQL request
 								$filters = array();	// filters to forge output error message
 								foreach ($updatekeys as $key) {
+									if (!array_key_exists($key, $objimport->array_import_updatekeys[0])) {
+										$this->errors[$error]['lib'] = 'You try to search duplicates on field '.dol_string_nohtmltag($key).' that is not an allowed field.';
+										$this->errors[$error]['type'] = 'UPDATEKEYBADCOLUMN';
+										$error++;
+										break;
+									}
 									$col = $objimport->array_import_updatekeys[0][$key];
 									$key = preg_replace('/^.*\./i', '', $key);
+									$key = preg_replace('/[^a-zA-Z0-9\._]/', '', $key);	// Sanitize field name
 									if (isModEnabled("socialnetworks") && strpos($key, "socialnetworks") !== false) {
 										$tmp = explode("_", $key);
 										$key = $tmp[0];
@@ -929,12 +936,18 @@ class ImportXlsx extends ModeleImports
 										$stringtosearch = json_encode($socialnetwork).':'.json_encode($json->$socialnetwork);
 										//var_dump($stringtosearch);
 										//var_dump($this->db->escape($stringtosearch));	// This provide a value for sql string (but not for a like)
-										$where[] = $key." LIKE '%".$this->db->escape($this->db->escapeforlike($stringtosearch))."%'";
+										$where[] = $this->db->sanitize($key)." LIKE '%".$this->db->escape($this->db->escapeforlike($stringtosearch))."%'";
 										$filters[] = $col." LIKE '%".$this->db->escape($this->db->escapeforlike($stringtosearch))."%'";
 										//var_dump($where[1]); // This provide a value for sql string inside a like
 									} else {
-										$where[] = $key.' = '.$data[$key];
-										$filters[] = $col.' = '.$data[$key];
+										if (!isset($data[$key]) || (string) $data[$key] === '') {
+											$this->errors[$error]['lib'] = 'You request to search duplicates on field '.$key.' but no value was provided for this field on this line.';
+											$this->errors[$error]['type'] = 'UPDATEKEYBADVALUE';
+											$error++;
+										} else {
+											$where[] = $this->db->sanitize($key).' = '.$data[$key];
+											$filters[] = $col.' = '.$data[$key];
+										}
 									}
 								}
 								if (!empty($tablewithentity_cache[$tablename])) {
@@ -943,26 +956,28 @@ class ImportXlsx extends ModeleImports
 								}
 								$sqlSelect .= " WHERE " . implode(' AND ', $where);
 
-								$resql = $this->db->query($sqlSelect);
-								if ($resql) {
-									$num_rows = $this->db->num_rows($resql);
-									if ($num_rows == 1) {
-										$res = $this->db->fetch_object($resql);
-										$lastinsertid = $res->rowid;
-										if ($is_table_category_link) $lastinsertid = 'linktable'; // used to apply update on tables like llx_categorie_product and avoid being blocked for all file content if at least one entry already exists
-										$last_insert_id_array[$tablename] = $lastinsertid;
-									} elseif ($num_rows > 1) {
-										$this->errors[$error]['lib'] = $langs->trans('MultipleRecordFoundWithTheseFilters', implode(', ', $filters));
+								if (!$error) {
+									$resql = $this->db->query($sqlSelect);
+									if ($resql) {
+										$num_rows = $this->db->num_rows($resql);
+										if ($num_rows == 1) {
+											$res = $this->db->fetch_object($resql);
+											$lastinsertid = $res->rowid;
+											if ($is_table_category_link) $lastinsertid = 'linktable'; // used to apply update on tables like llx_categorie_product and avoid being blocked for all file content if at least one entry already exists
+											$last_insert_id_array[$tablename] = $lastinsertid;
+										} elseif ($num_rows > 1) {
+											$this->errors[$error]['lib'] = $langs->trans('MultipleRecordFoundWithTheseFilters', implode(', ', $filters));
+											$this->errors[$error]['type'] = 'SQL';
+											$error++;
+										} else {
+											// No record found with filters, insert will be tried below
+										}
+									} else {
+										//print 'E';
+										$this->errors[$error]['lib'] = $this->db->lasterror();
 										$this->errors[$error]['type'] = 'SQL';
 										$error++;
-									} else {
-										// No record found with filters, insert will be tried below
 									}
-								} else {
-									//print 'E';
-									$this->errors[$error]['lib'] = $this->db->lasterror();
-									$this->errors[$error]['type'] = 'SQL';
-									$error++;
 								}
 							} else {
 								// We have a last INSERT ID (got by previous pass), so we check if we have a row referencing this foreign key.
