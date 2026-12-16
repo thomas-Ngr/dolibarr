@@ -831,16 +831,16 @@ ALTER TABLE llx_accounting_analytic_account ADD UNIQUE INDEX uk_accounting_analy
 
 -- The phone input with country code is now used on all cards (issue #37727, #39041): strip the formatting
 -- (spaces, dashes, dots, parentheses) of the phone numbers saved before it, as done for contacts in 23.0.0-24.0.0.sql
-UPDATE llx_societe SET phone = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone IS NOT NULL AND phone != '';
-UPDATE llx_societe SET phone_mobile = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone_mobile, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone_mobile IS NOT NULL AND phone_mobile != '';
-UPDATE llx_societe SET fax = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(fax, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE fax IS NOT NULL AND fax != '';
-UPDATE llx_user SET office_phone = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(office_phone, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE office_phone IS NOT NULL AND office_phone != '';
-UPDATE llx_user SET office_fax = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(office_fax, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE office_fax IS NOT NULL AND office_fax != '';
-UPDATE llx_user SET user_mobile = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(user_mobile, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE user_mobile IS NOT NULL AND user_mobile != '';
-UPDATE llx_adherent SET phone = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone IS NOT NULL AND phone != '';
-UPDATE llx_adherent SET phone_perso = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone_perso, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone_perso IS NOT NULL AND phone_perso != '';
-UPDATE llx_adherent SET phone_mobile = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone_mobile, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone_mobile IS NOT NULL AND phone_mobile != '';
-UPDATE llx_resource SET phone = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone IS NOT NULL AND phone != '';
-UPDATE llx_entrepot SET phone = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone IS NOT NULL AND phone != '';
-UPDATE llx_entrepot SET fax = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(fax, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE fax IS NOT NULL AND fax != '';
-UPDATE llx_const SET value = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(value, ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE name IN (__ENCRYPT('MAIN_INFO_SOCIETE_TEL')__,__ENCRYPT('MAIN_INFO_SOCIETE_MOBILE')__,__ENCRYPT('MAIN_INFO_SOCIETE_FAX')__) AND value IS NOT NULL AND value != '';
+UPDATE llx_societe SET phone = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone IS NOT NULL AND phone != '';
+UPDATE llx_societe SET phone_mobile = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone_mobile, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone_mobile IS NOT NULL AND phone_mobile != '';
+UPDATE llx_societe SET fax = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(fax, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE fax IS NOT NULL AND fax != '';
+UPDATE llx_user SET office_phone = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(office_phone, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE office_phone IS NOT NULL AND office_phone != '';
+UPDATE llx_user SET office_fax = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(office_fax, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE office_fax IS NOT NULL AND office_fax != '';
+UPDATE llx_user SET user_mobile = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(user_mobile, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE user_mobile IS NOT NULL AND user_mobile != '';
+UPDATE llx_adherent SET phone = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone IS NOT NULL AND phone != '';
+UPDATE llx_adherent SET phone_perso = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone_perso, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone_perso IS NOT NULL AND phone_perso != '';
+UPDATE llx_adherent SET phone_mobile = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone_mobile, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone_mobile IS NOT NULL AND phone_mobile != '';
+UPDATE llx_resource SET phone = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone IS NOT NULL AND phone != '';
+UPDATE llx_entrepot SET phone = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE phone IS NOT NULL AND phone != '';
+UPDATE llx_entrepot SET fax = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(fax, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE fax IS NOT NULL AND fax != '';
+UPDATE llx_const SET value = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(value, '(0)', ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') WHERE name IN (__ENCRYPT('MAIN_INFO_SOCIETE_TEL')__,__ENCRYPT('MAIN_INFO_SOCIETE_MOBILE')__,__ENCRYPT('MAIN_INFO_SOCIETE_FAX')__) AND value IS NOT NULL AND value != '';
